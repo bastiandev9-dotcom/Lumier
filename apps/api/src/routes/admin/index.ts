@@ -3,6 +3,9 @@ import { requireAdmin } from '../../middleware/auth.js';
 import dashboardRouter from './dashboard.js';
 import adminOrdersRouter from './orders.js';
 import adminPaymentsRouter from './payments.js';
+import adminProductsRouter from './products.js';
+import adminCategoriesRouter from './categories.js';
+import adminBrandsRouter from './brands.js';
 
 const router = Router();
 
@@ -10,5 +13,8 @@ router.use(requireAdmin);
 router.use('/dashboard', dashboardRouter);
 router.use('/orders', adminOrdersRouter);
 router.use('/payments', adminPaymentsRouter);
+router.use('/products', adminProductsRouter);
+router.use('/categories', adminCategoriesRouter);
+router.use('/brands', adminBrandsRouter);
 
 export default router;
