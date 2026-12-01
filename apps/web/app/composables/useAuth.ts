@@ -4,6 +4,8 @@ type AuthUser = {
   name?: string;
   role?: string;
   status?: string;
+  telepon?: string | null;
+  avatar?: string | null;
 } | null;
 
 export function useAuth() {
