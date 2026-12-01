@@ -6,6 +6,7 @@ export default defineNuxtConfig({
   css: [
     '@fortawesome/fontawesome-free/css/all.min.css',
     '~/assets/css/main.css',
+    '~/assets/css/custom.css',
   ],
   runtimeConfig: {
     apiInternalBase: process.env.API_INTERNAL_URL || 'http://localhost:4000',
