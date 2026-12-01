@@ -20,6 +20,16 @@ export function generateOrderCode(): string {
   return `LMR-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
+export function slugify(value: string): string {
+  const slug = value
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 150);
+  return slug || 'item';
+}
+
 const RESI_PREFIXES: Record<string, string> = {
   jne: 'JNE',
   jnt: 'JNT',
