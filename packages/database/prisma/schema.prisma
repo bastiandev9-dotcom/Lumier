@@ -304,6 +304,7 @@ model Order {
   shippedAt      DateTime?       @map("shipped_at")
   deliveredAt    DateTime?       @map("delivered_at")
   cancelledAt    DateTime?       @map("cancelled_at")
+  stockRestoredAt DateTime?      @map("stock_restored_at")
 
   user      User             @relation(fields: [userId], references: [userId], onUpdate: Cascade)
   items     OrderItem[]
