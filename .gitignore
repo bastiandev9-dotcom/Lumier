@@ -10,6 +10,7 @@ build
 *.log
 .DS_Store
 storage/uploads
+packages/database/generated
 coverage
 .vscode
 .idea

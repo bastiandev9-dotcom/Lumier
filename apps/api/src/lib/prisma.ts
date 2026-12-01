@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@lumier/database';
 
 export const prisma = new PrismaClient();
 

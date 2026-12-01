@@ -30,7 +30,8 @@ git pull --ff-only
 
 ## Stack
 
-- FE: Nuxt (belum dibuat).
+- FE: Nuxt di `apps/web` (belum dibuat).
 - BE: Express di `apps/api`.
-- DB: PostgreSQL + Prisma.
+- DB layer: PostgreSQL + Prisma di `packages/database`.
+- Shared contract: `packages/shared`.
 - Package manager: pnpm 12.

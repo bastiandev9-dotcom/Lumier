@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Wishlist } from '@prisma/client';
+import { Wishlist } from '@lumier/database';
 import { prisma } from '../lib/prisma.js';
 import { NotFoundError, ValidationError } from '../lib/errors.js';
 import { validateBody } from '../middleware/validate.js';
