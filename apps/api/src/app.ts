@@ -13,6 +13,7 @@ import wishlistRouter from './routes/wishlist.js';
 import addressRouter from './routes/address.js';
 import checkoutRouter from './routes/checkout.js';
 import ordersRouter from './routes/orders.js';
+import adminRouter from './routes/admin/index.js';
 import { attachGuest } from './middleware/guest.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import { apiLimiter } from './middleware/rateLimit.js';
@@ -47,6 +48,7 @@ app.use('/api/wishlist', wishlistRouter);
 app.use('/api/addresses', addressRouter);
 app.use('/api/checkout', checkoutRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/admin', adminRouter);
 
 app.use(notFound);
 app.use(errorHandler);
