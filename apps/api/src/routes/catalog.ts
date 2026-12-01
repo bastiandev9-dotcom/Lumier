@@ -13,6 +13,11 @@ const csvField = z.preprocess(
   z.string().trim().max(300).optional()
 );
 
+const optionalBoolean = z.preprocess(
+  (value) => value === true || value === 'true' || value === '1',
+  z.boolean()
+).optional();
+
 const catalogQuerySchema = z.object({
   brand: csvField,
   kategori: csvField,
@@ -24,6 +29,8 @@ const catalogQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(12),
   hargaMin: z.coerce.number().int().min(0).optional(),
   hargaMax: z.coerce.number().int().min(0).optional(),
+  bestSeller: optionalBoolean,
+  newArrival: optionalBoolean,
 });
 
 const reviewQuerySchema = z.object({
@@ -129,6 +136,13 @@ function buildCatalogFilter(query: CatalogQuery): CatalogFilter {
   }
   if (genders.length > 0) {
     conditions.push(Prisma.sql`p.gender::text IN (${Prisma.join(genders)})`);
+  }
+
+  if (query.bestSeller != null) {
+    conditions.push(Prisma.sql`p.is_best_seller = ${query.bestSeller}`);
+  }
+  if (query.newArrival != null) {
+    conditions.push(Prisma.sql`p.is_new_arrival = ${query.newArrival}`);
   }
 
   if (query.q) {

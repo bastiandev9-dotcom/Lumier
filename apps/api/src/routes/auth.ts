@@ -3,10 +3,10 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
-import { hashPassword } from '@lumier/shared/server';
-import { AppError } from '../lib/errors.js';
+import { hashPassword, verifyPassword } from '@lumier/shared/server';
+import { AppError, NotFoundError } from '../lib/errors.js';
 import { validateBody } from '../middleware/validate.js';
-import { attachSession } from '../middleware/auth.js';
+import { attachSession, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -108,6 +108,69 @@ router.post('/reset-password', validateBody(resetSchema), async (req, res, next)
 
 router.get('/me', attachSession, (req, res) => {
   res.json({ user: (req as any).authUser });
+});
+
+const updateProfileSchema = z.object({
+  nama: z.string().trim().min(3).max(100).optional(),
+  telepon: z.string().trim().max(20).nullish(),
+  avatar: z.string().trim().max(255).nullish(),
+});
+
+router.patch('/me', requireAuth, validateBody(updateProfileSchema), async (req, res, next) => {
+  try {
+    const admin = (req as any).authUser as { id: number };
+    const body = req.body as z.infer<typeof updateProfileSchema>;
+
+    const user = await prisma.user.update({
+      where: { userId: admin.id },
+      data: {
+        ...(body.nama !== undefined ? { nama: body.nama } : {}),
+        ...(body.telepon !== undefined ? { telepon: body.telepon ?? null } : {}),
+        ...(body.avatar !== undefined ? { avatar: body.avatar ?? null } : {}),
+      },
+    });
+
+    res.json({
+      user: {
+        id: user.userId,
+        nama: user.nama,
+        email: user.email,
+        telepon: user.telepon,
+        avatar: user.avatar,
+        role: user.role,
+        status: user.status,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(6).max(72),
+});
+
+router.post('/change-password', requireAuth, validateBody(changePasswordSchema), async (req, res, next) => {
+  try {
+    const admin = (req as any).authUser as { id: number };
+    const body = req.body as z.infer<typeof changePasswordSchema>;
+
+    const user = await prisma.user.findUnique({ where: { userId: admin.id } });
+    if (!user) throw new NotFoundError('User tidak ditemukan');
+
+    const valid = await verifyPassword(body.currentPassword, user.passwordHash);
+    if (!valid) throw new AppError(400, 'Password lama salah');
+
+    await prisma.user.update({
+      where: { userId: user.userId },
+      data: { passwordHash: await hashPassword(body.newPassword) },
+    });
+
+    res.json({ ok: true, message: 'Password berhasil diubah' });
+  } catch (error) {
+    next(error);
+  }
 });
 
 export default router;
