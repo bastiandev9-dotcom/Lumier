@@ -8,6 +8,8 @@ import adminCategoriesRouter from './categories.js';
 import adminBrandsRouter from './brands.js';
 import adminUsersRouter from './users.js';
 import adminSettingsRouter from './settings.js';
+import adminReportsRouter from './reports.js';
+import adminUploadsRouter from './uploads.js';
 
 const router = Router();
 
@@ -20,5 +22,7 @@ router.use('/categories', adminCategoriesRouter);
 router.use('/brands', adminBrandsRouter);
 router.use('/users', adminUsersRouter);
 router.use('/settings', adminSettingsRouter);
+router.use('/reports', adminReportsRouter);
+router.use('/uploads', adminUploadsRouter);
 
 export default router;
