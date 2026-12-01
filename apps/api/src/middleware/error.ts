@@ -12,12 +12,25 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
   if (typeof err === 'object' && err !== null) {
-    const candidate = err as { status?: number; statusCode?: number; type?: string };
+    const candidate = err as {
+      status?: number;
+      statusCode?: number;
+      type?: string;
+      code?: string;
+    };
     if (
       (candidate.status === 400 || candidate.statusCode === 400) &&
       candidate.type === 'entity.parse.failed'
     ) {
       res.status(400).json({ error: 'Data tidak valid' });
+      return;
+    }
+    if (candidate.code === 'LIMIT_FILE_SIZE') {
+      res.status(413).json({ error: 'Ukuran file terlalu besar' });
+      return;
+    }
+    if (candidate.code === 'LIMIT_UNEXPECTED_FILE') {
+      res.status(400).json({ error: 'Field file tidak diterima atau jumlah file melebihi batas' });
       return;
     }
     if (candidate.statusCode === 413) {
