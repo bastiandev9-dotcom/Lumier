@@ -418,3 +418,70 @@
     grid-template-columns: 1fr;
   }
 }
+
+.monthly-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 0;
+}
+
+.chart-bar {
+  display: grid;
+  grid-template-columns: 40px 1fr 110px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.bar-track {
+  background: #f0f0f0;
+  border-radius: 8px;
+  height: 18px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  background: var(--gold);
+  height: 100%;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.bar-value {
+  text-align: right;
+  color: #777;
+}
+
+.admin-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-toolbar input {
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  min-width: 280px;
+}
+
+.payment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.payment-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.order-summary {
+  background: #faf7f2;
+  border-radius: 12px;
+  padding: 16px;
+}
