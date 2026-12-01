@@ -23,13 +23,17 @@ export function generateOrderCode(): string {
 const RESI_PREFIXES: Record<string, string> = {
   jne: 'JNE',
   jnt: 'JNT',
-  sicepat: 'SICEPAT',
-  anteraja: 'ANTERAJA',
+  sicepat: 'SIC',
+  anteraja: 'ANT',
+  pos: 'POS',
 };
 
 export function generateResi(kurir?: string): string {
   const prefix = (kurir && RESI_PREFIXES[kurir]) || 'LMR';
-  const timestamp = Date.now().toString().slice(-8);
-  const random = crypto.randomInt(0, 10000).toString().padStart(4, '0');
-  return `${prefix}${timestamp}${random}`.slice(0, 30);
+  const now = new Date();
+  const yy = now.getFullYear().toString().slice(-2).padStart(2, '0');
+  const mm = (now.getMonth() + 1).toString().padStart(2, '0');
+  const dd = now.getDate().toString().padStart(2, '0');
+  const random = crypto.randomBytes(4).toString('hex').toUpperCase();
+  return `${prefix}${yy}${mm}${dd}${random}`;
 }
