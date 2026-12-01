@@ -6,6 +6,8 @@ import adminPaymentsRouter from './payments.js';
 import adminProductsRouter from './products.js';
 import adminCategoriesRouter from './categories.js';
 import adminBrandsRouter from './brands.js';
+import adminUsersRouter from './users.js';
+import adminSettingsRouter from './settings.js';
 
 const router = Router();
 
@@ -16,5 +18,7 @@ router.use('/payments', adminPaymentsRouter);
 router.use('/products', adminProductsRouter);
 router.use('/categories', adminCategoriesRouter);
 router.use('/brands', adminBrandsRouter);
+router.use('/users', adminUsersRouter);
+router.use('/settings', adminSettingsRouter);
 
 export default router;
