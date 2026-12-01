@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Prisma, Product, ProductGallery, ProductNote, ProductVariant, Review } from '@prisma/client';
+import { Prisma, Product, ProductGallery, ProductNote, ProductVariant, Review } from '@lumier/database';
 import { prisma } from '../lib/prisma.js';
 import { effectivePrice } from '../lib/format.js';
 import { ValidationError, NotFoundError } from '../lib/errors.js';

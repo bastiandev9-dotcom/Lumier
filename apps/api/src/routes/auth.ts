@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
-import { hashPassword } from '../lib/password.js';
+import { hashPassword } from '@lumier/shared/server';
 import { AppError } from '../lib/errors.js';
 import { validateBody } from '../middleware/validate.js';
 import { attachSession } from '../middleware/auth.js';

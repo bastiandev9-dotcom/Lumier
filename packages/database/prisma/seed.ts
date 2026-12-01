@@ -1,5 +1,5 @@
-import { prisma } from '../src/lib/prisma.js';
-import { hashPassword } from '../src/lib/password.js';
+import { prisma } from '../src/client.js';
+import { hashPassword } from '@lumier/shared/server';
 
 const demoUsers = [
   {

@@ -1,4 +1,4 @@
-import { PromoCode, Prisma } from '@prisma/client';
+import { PromoCode, Prisma } from '@lumier/database';
 import { prisma } from './prisma.js';
 import { formatRupiah } from './format.js';
 import { ValidationError } from './errors.js';

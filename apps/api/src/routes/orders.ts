@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Order, OrderItem, OrderStatusLog, Payment, Prisma, Review, User } from '@prisma/client';
+import { Order, OrderItem, OrderStatusLog, Payment, Prisma, Review, User } from '@lumier/database';
 import { prisma } from '../lib/prisma.js';
 import { AppError, NotFoundError, ValidationError } from '../lib/errors.js';
 import { validateBody, validateQuery, validatedQuery } from '../middleware/validate.js';

@@ -1,4 +1,4 @@
-import { Prisma, Product, ProductVariant } from '@prisma/client';
+import { Prisma, Product, ProductVariant } from '@lumier/database';
 import { prisma, runSerializable } from './prisma.js';
 import { effectivePrice } from './format.js';
 import { AppError, NotFoundError, ValidationError } from './errors.js';

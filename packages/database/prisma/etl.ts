@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../generated/client/index.js';
 import fs from 'node:fs';
 
 const prisma = new PrismaClient();
@@ -281,7 +281,9 @@ function buildRecord(cfg: TableConfig, values: unknown[]): Record<string, unknow
 async function insertTable(cfg: TableConfig, rows: unknown[][]): Promise<number> {
   if (rows.length === 0) return 0;
   const data = rows.map((row) => buildRecord(cfg, row));
-  const delegate = prisma[cfg.model] as { createMany: (args: { data: Record<string, unknown>[] }) => Promise<unknown> };
+  const delegate = prisma[cfg.model] as unknown as {
+    createMany: (args: { data: Record<string, unknown>[] }) => Promise<unknown>;
+  };
   await delegate.createMany({ data });
   return data.length;
 }

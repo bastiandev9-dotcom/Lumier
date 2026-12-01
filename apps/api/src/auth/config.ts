@@ -1,7 +1,7 @@
 import Credentials from '@auth/express/providers/credentials';
 import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
-import { verifyPassword } from '../lib/password.js';
+import { verifyPassword } from '@lumier/shared/server';
 
 export const authConfig = {
   secret: env.AUTH_SECRET,

@@ -7,11 +7,16 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
-    "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
-    "db:generate": "pnpm --filter @lumier/api db:generate",
-    "db:migrate": "pnpm --filter @lumier/api db:migrate",
-    "db:etl": "pnpm --filter @lumier/api db:etl"
+    "dev": "pnpm db:generate && pnpm --filter @lumier/shared build && pnpm -r --parallel dev",
+    "build": "pnpm db:generate && pnpm -r build",
+    "typecheck": "pnpm db:generate && pnpm -r typecheck",
+    "db:generate": "pnpm --filter @lumier/database db:generate",
+    "db:migrate": "dotenv -e .env -- pnpm --filter @lumier/database db:migrate",
+    "db:migrate:deploy": "dotenv -e .env -- pnpm --filter @lumier/database db:migrate:deploy",
+    "db:seed": "dotenv -e .env -- pnpm --filter @lumier/database db:seed",
+    "db:etl": "dotenv -e .env -- pnpm --filter @lumier/database db:etl"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^8.0.0"
   }
 }

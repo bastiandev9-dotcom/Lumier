@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { ProductVariant } from '@prisma/client';
+import { ProductVariant } from '@lumier/database';
 import { prisma, runSerializable } from '../lib/prisma.js';
 import {
   CartItem,

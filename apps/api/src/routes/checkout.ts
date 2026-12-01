@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Order, OrderItem, OrderStatusLog, Prisma } from '@prisma/client';
+import { Order, OrderItem, OrderStatusLog, Prisma } from '@lumier/database';
 import { prisma, runSerializable } from '../lib/prisma.js';
 import {
   COURIERS,
