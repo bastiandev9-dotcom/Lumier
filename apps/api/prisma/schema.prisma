@@ -1,0 +1,470 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  admin
+}
+
+enum UserStatus {
+  aktif
+  nonaktif
+  diblokir
+}
+
+enum Aroma {
+  woody
+  floral
+  fresh
+  oriental
+  citrus
+  spicy
+  aquatic
+  gourmand
+}
+
+enum Gender {
+  pria
+  wanita
+  unisex
+}
+
+enum ProductStatus {
+  aktif
+  habis
+  nonaktif
+  draft
+}
+
+enum Courier {
+  jne
+  jnt
+  sicepat
+  anteraja
+  pos
+}
+
+enum PaymentMethod {
+  transfer_bca
+  transfer_bni
+  transfer_mandiri
+  cod
+  e_wallet
+  unknown
+}
+
+enum OrderStatus {
+  pending
+  diproses
+  dikirim
+  selesai
+  batal
+  refund
+}
+
+enum PaymentStatus {
+  belum
+  pending
+  lunas
+  gagal
+}
+
+enum PaymentVerificationStatus {
+  pending
+  success
+  failed
+  expired
+  refunded
+}
+
+enum PromoType {
+  persen
+  nominal
+}
+
+enum NoteType {
+  top
+  middle
+  base
+}
+
+model User {
+  userId       Int        @id @default(autoincrement()) @map("user_id")
+  nama         String     @db.VarChar(100)
+  email        String     @unique @db.VarChar(100)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  telepon      String?    @db.VarChar(20)
+  avatar       String?    @db.VarChar(255)
+  role         Role       @default(customer)
+  status       UserStatus @default(aktif)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  addresses      Address[]
+  carts          Cart[]
+  orders         Order[]
+  reviews        Review[]
+  wishlists      Wishlist[]
+  statusLogs     OrderStatusLog[]
+  verifiedPayouts Payment[]         @relation("PaymentVerifier")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Address {
+  addressId    Int      @id @default(autoincrement()) @map("address_id")
+  userId       Int      @map("user_id")
+  label        String   @default("Rumah") @db.VarChar(50)
+  namaPenerima String   @map("nama_penerima") @db.VarChar(100)
+  telepon      String   @db.VarChar(20)
+  alamatLengkap String   @map("alamat_lengkap")
+  kota         String   @db.VarChar(100)
+  kecamatan    String?  @db.VarChar(100)
+  kodepos      String   @db.VarChar(10)
+  isDefault    Boolean  @default(false) @map("is_default")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([userId, isDefault])
+  @@map("addresses")
+}
+
+model Brand {
+  brandId     Int      @id @default(autoincrement()) @map("brand_id")
+  namaBrand   String   @unique @map("nama_brand") @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  logo        String?  @db.VarChar(255)
+  deskripsi   String?
+  negaraAsal  String?  @map("negara_asal") @db.VarChar(50)
+  website     String?  @db.VarChar(255)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  products Product[]
+
+  @@map("brands")
+}
+
+model Category {
+  categoryId   Int      @id @default(autoincrement()) @map("category_id")
+  namaKategori String   @unique @map("nama_kategori") @db.VarChar(50)
+  slug         String   @unique @db.VarChar(50)
+  deskripsi    String?
+  icon         String?  @db.VarChar(50)
+  urutan       Int      @default(0)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  products Product[]
+
+  @@index([urutan])
+  @@map("categories")
+}
+
+model Product {
+  productId     Int           @id @default(autoincrement()) @map("product_id")
+  namaProduk    String        @map("nama_produk") @db.VarChar(150)
+  slug          String        @unique @db.VarChar(150)
+  brandId       Int           @map("brand_id")
+  categoryId    Int           @map("category_id")
+  harga         Int
+  hargaDiskon   Int?          @map("harga_diskon")
+  deskripsi     String
+  aroma         Aroma
+  gender        Gender
+  stok          Int           @default(0)
+  stokMinimum   Int           @default(5) @map("stok_minimum")
+  gambarUtama   String        @map("gambar_utama")
+  ratingAvg     Decimal       @default(0.0) @map("rating_avg") @db.Decimal(2, 1)
+  totalReview   Int           @default(0) @map("total_review")
+  totalTerjual  Int           @default(0) @map("total_terjual")
+  status        ProductStatus @default(aktif)
+  isBestSeller  Boolean       @default(false) @map("is_best_seller")
+  isNewArrival  Boolean       @default(false) @map("is_new_arrival")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  brand      Brand            @relation(fields: [brandId], references: [brandId], onUpdate: Cascade)
+  category   Category         @relation(fields: [categoryId], references: [categoryId], onUpdate: Cascade)
+  variants   ProductVariant[]
+  gallery    ProductGallery[]
+  notes      ProductNote[]
+  carts      Cart[]
+  orderItems OrderItem[]
+  reviews    Review[]
+  wishlists  Wishlist[]
+
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([aroma])
+  @@index([gender])
+  @@index([status])
+  @@index([harga])
+  @@index([isBestSeller])
+  @@index([isNewArrival])
+  @@map("products")
+}
+
+model ProductVariant {
+  variantId Int     @id @default(autoincrement()) @map("variant_id")
+  productId Int     @map("product_id")
+  ukuran    String  @db.VarChar(20)
+  stok      Int     @default(0)
+  sku       String? @unique @db.VarChar(50)
+  isActive  Boolean @default(true) @map("is_active")
+
+  product Product @relation(fields: [productId], references: [productId], onDelete: Cascade, onUpdate: Cascade)
+  carts   Cart[]
+
+  @@unique([productId, ukuran])
+  @@index([sku])
+  @@map("product_variants")
+}
+
+model ProductGallery {
+  galleryId Int      @id @default(autoincrement()) @map("gallery_id")
+  productId Int      @map("product_id")
+  gambar    String
+  urutan    Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [productId], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([productId, urutan])
+  @@map("product_gallery")
+}
+
+model ProductNote {
+  noteId    Int      @id @default(autoincrement()) @map("note_id")
+  productId Int      @map("product_id")
+  note      String   @db.VarChar(100)
+  tipeNote  NoteType @default(middle) @map("tipe_note")
+  urutan    Int      @default(0)
+
+  product Product @relation(fields: [productId], references: [productId], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([productId, tipeNote])
+  @@map("product_notes")
+}
+
+model Cart {
+  cartId      Int      @id @default(autoincrement()) @map("cart_id")
+  userId      Int?     @map("user_id")
+  productId   Int      @map("product_id")
+  variantId   Int?     @map("variant_id")
+  qty         Int      @default(1)
+  hargaSatuan Int      @map("harga_satuan")
+  catatan     String?  @db.VarChar(255)
+  guestToken  String?  @map("guest_token") @db.Char(32)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user    User?           @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  product Product         @relation(fields: [productId], references: [productId], onDelete: Cascade, onUpdate: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [variantId], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([userId, productId, variantId], map: "uk_user_product")
+  @@unique([guestToken, productId, variantId], map: "uk_guest_product")
+  @@index([productId])
+  @@index([variantId])
+  @@index([userId])
+  @@map("carts")
+}
+
+model Order {
+  orderId        Int             @id @default(autoincrement()) @map("order_id")
+  orderCode      String          @unique @map("order_code") @db.VarChar(20)
+  userId         Int             @map("user_id")
+  alamatSnapshot Json            @map("alamat_snapshot")
+  kurir          Courier
+  kurirNama      String?         @map("kurir_nama") @db.VarChar(50)
+  ongkir         Int             @default(0)
+  resi           String?         @db.VarChar(50)
+  metodeBayar    PaymentMethod   @map("metode_bayar")
+  codFee         Int             @default(0) @map("cod_fee")
+  subtotal       Int
+  diskon         Int             @default(0)
+  total          Int
+  status         OrderStatus     @default(pending)
+  statusBayar    PaymentStatus   @default(belum) @map("status_bayar")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  paidAt         DateTime?       @map("paid_at")
+  shippedAt      DateTime?       @map("shipped_at")
+  deliveredAt    DateTime?       @map("delivered_at")
+  cancelledAt    DateTime?       @map("cancelled_at")
+
+  user      User             @relation(fields: [userId], references: [userId], onUpdate: Cascade)
+  items     OrderItem[]
+  statusLogs OrderStatusLog[]
+  payments  Payment[]
+  reviews   Review[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([statusBayar])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  itemId      Int     @id @default(autoincrement()) @map("item_id")
+  orderId     Int     @map("order_id")
+  productId   Int     @map("product_id")
+  variantId   Int?    @map("variant_id")
+  namaProduk  String  @map("nama_produk") @db.VarChar(150)
+  brand       String  @db.VarChar(100)
+  gambar      String? @db.VarChar(255)
+  ukuran      String? @db.VarChar(20)
+  hargaSatuan Int     @map("harga_satuan")
+  qty         Int
+  subtotal    Int
+
+  order   Order   @relation(fields: [orderId], references: [orderId], onDelete: Cascade, onUpdate: Cascade)
+  product Product @relation(fields: [productId], references: [productId], onUpdate: Cascade)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model OrderStatusLog {
+  logId      Int       @id @default(autoincrement()) @map("log_id")
+  orderId    Int       @map("order_id")
+  statusLama String?   @map("status_lama") @db.VarChar(20)
+  statusBaru String    @map("status_baru") @db.VarChar(20)
+  keterangan String?
+  changedBy  Int?      @map("changed_by")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [orderId], onDelete: Cascade, onUpdate: Cascade)
+  user  User? @relation(fields: [changedBy], references: [userId], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([changedBy])
+  @@index([orderId, createdAt])
+  @@map("order_status_logs")
+}
+
+model Payment {
+  paymentId      Int                       @id @default(autoincrement()) @map("payment_id")
+  orderId        Int                       @map("order_id")
+  metode         String                    @db.VarChar(50)
+  jumlah         Int
+  externalId     String?                   @map("external_id") @db.VarChar(100)
+  externalStatus String?                   @map("external_status") @db.VarChar(50)
+  buktiTransfer  String?                   @map("bukti_transfer") @db.VarChar(255)
+  namaPengirim   String?                   @map("nama_pengirim") @db.VarChar(100)
+  bankPengirim   String?                   @map("bank_pengirim") @db.VarChar(50)
+  status         PaymentVerificationStatus @default(pending)
+  createdAt      DateTime                  @default(now()) @map("created_at")
+  verifiedAt     DateTime?                 @map("verified_at")
+  verifiedBy     Int?                      @map("verified_by")
+
+  order Order @relation(fields: [orderId], references: [orderId], onDelete: Cascade, onUpdate: Cascade)
+  verifier User? @relation("PaymentVerifier", fields: [verifiedBy], references: [userId], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([verifiedBy])
+  @@index([orderId])
+  @@index([status])
+  @@map("payments")
+}
+
+model Review {
+  reviewId   Int      @id @default(autoincrement()) @map("review_id")
+  userId     Int      @map("user_id")
+  productId  Int      @map("product_id")
+  orderId    Int      @map("order_id")
+  rating     Int
+  komentar   String?
+  isApproved Boolean  @default(true) @map("is_approved")
+  isFeatured Boolean  @default(false) @map("is_featured")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  product Product @relation(fields: [productId], references: [productId], onDelete: Cascade, onUpdate: Cascade)
+  order   Order   @relation(fields: [orderId], references: [orderId], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, productId, orderId])
+  @@index([orderId])
+  @@index([productId, isApproved])
+  @@index([rating])
+  @@map("reviews")
+}
+
+model Wishlist {
+  wishlistId Int      @id @default(autoincrement()) @map("wishlist_id")
+  userId     Int      @map("user_id")
+  productId  Int      @map("product_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  product Product @relation(fields: [productId], references: [productId], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("wishlists")
+}
+
+model PromoCode {
+  promoId       Int        @id @default(autoincrement()) @map("promo_id")
+  kode          String     @unique @db.VarChar(20)
+  tipe          PromoType
+  nilai         Int
+  minPembelian  Int        @default(0) @map("min_pembelian")
+  maxDiskon     Int?       @map("max_diskon")
+  maxPenggunaan Int?       @map("max_penggunaan")
+  terpakai      Int        @default(0)
+  berlakuDari   DateTime   @map("berlaku_dari") @db.Date
+  berlakuSampai DateTime   @map("berlaku_sampai") @db.Date
+  isActive      Boolean    @default(true) @map("is_active")
+  createdAt     DateTime   @default(now()) @map("created_at")
+
+  @@index([berlakuDari, berlakuSampai])
+  @@map("promo_codes")
+}
+
+model Slider {
+  sliderId  Int      @id @default(autoincrement()) @map("slider_id")
+  judul     String?  @db.VarChar(200)
+  subjudul  String?  @db.VarChar(300)
+  gambar    String
+  link      String?  @db.VarChar(255)
+  urutan    Int      @default(0)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("sliders")
+}
+
+model Setting {
+  sKey      String   @id @map("s_key") @db.VarChar(100)
+  value     String?
+  label     String?  @db.VarChar(200)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  email     String   @db.VarChar(150)
+  token     String   @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @default(dbgenerated("now() + interval '1 hour'")) @map("expires_at")
+  used      Boolean  @default(false)
+
+  @@index([token])
+  @@index([email])
+  @@map("password_resets")
+}

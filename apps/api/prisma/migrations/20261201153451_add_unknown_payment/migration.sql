@@ -1,0 +1,5 @@
+-- AlterEnum
+ALTER TYPE "PaymentMethod" ADD VALUE 'unknown';
+
+-- AlterTable
+ALTER TABLE "password_resets" ALTER COLUMN "expires_at" SET DEFAULT now() + interval '1 hour';
