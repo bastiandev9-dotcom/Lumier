@@ -14,8 +14,9 @@ import addressRouter from './routes/address.js';
 import checkoutRouter from './routes/checkout.js';
 import ordersRouter from './routes/orders.js';
 import adminRouter from './routes/admin/index.js';
+import settingsRouter from './routes/settings.js';
 import { attachGuest } from './middleware/guest.js';
-import { PRODUCT_IMAGE_DIR } from './lib/upload.js';
+import { PRODUCT_IMAGE_DIR, SEED_IMAGE_DIR } from './lib/upload.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 
@@ -39,6 +40,7 @@ app.get('/health', (_req, res) => {
   res.json({ ok: true, env: env.NODE_ENV });
 });
 
+app.use('/assets/images/products', express.static(SEED_IMAGE_DIR));
 app.use('/assets/images/products', express.static(PRODUCT_IMAGE_DIR));
 
 app.use('/api', apiLimiter);
@@ -51,6 +53,7 @@ app.use('/api/wishlist', wishlistRouter);
 app.use('/api/addresses', addressRouter);
 app.use('/api/checkout', checkoutRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/settings', settingsRouter);
 app.use('/api/admin', adminRouter);
 
 app.use(notFound);

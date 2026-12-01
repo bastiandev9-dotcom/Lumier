@@ -7,6 +7,7 @@ import { env } from '../config/env.js';
 import { AppError } from './errors.js';
 
 export const PRODUCT_IMAGE_DIR = path.resolve(env.UPLOAD_DIR, 'assets/images/products');
+export const SEED_IMAGE_DIR = path.resolve('assets/images/products');
 
 fs.mkdirSync(PRODUCT_IMAGE_DIR, { recursive: true });
 
@@ -76,4 +77,30 @@ export async function saveImagesAsWebp(inputs: UploadInput[]): Promise<SavedImag
   }
 
   return saved;
+}
+
+export async function listSavedImages(): Promise<SavedImage[]> {
+  const result = new Map<string, SavedImage>();
+
+  for (const dir of [SEED_IMAGE_DIR, PRODUCT_IMAGE_DIR]) {
+    let entries: string[] = [];
+    try {
+      entries = await fs.promises.readdir(dir);
+    } catch {
+      continue;
+    }
+    for (const filename of entries) {
+      if (!filename.toLowerCase().endsWith('.webp')) continue;
+      const fullPath = path.join(dir, filename);
+      const stat = await fs.promises.stat(fullPath).catch(() => null);
+      if (!stat) continue;
+      result.set(filename, {
+        path: `assets/images/products/${filename}`,
+        filename,
+        size: stat.size,
+      });
+    }
+  }
+
+  return [...result.values()].sort((a, b) => a.filename.localeCompare(b.filename));
 }

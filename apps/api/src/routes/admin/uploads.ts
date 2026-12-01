@@ -1,8 +1,17 @@
 import { Router } from 'express';
-import { uploadImages, saveImagesAsWebp, UploadInput } from '../../lib/upload.js';
+import { uploadImages, saveImagesAsWebp, listSavedImages, UploadInput } from '../../lib/upload.js';
 import { ValidationError } from '../../lib/errors.js';
 
 const router = Router();
+
+router.get('/', async (_req, res, next) => {
+  try {
+    const files = await listSavedImages();
+    res.json({ files });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.post('/', uploadImages, async (req, res, next) => {
   try {
