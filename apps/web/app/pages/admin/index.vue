@@ -39,19 +39,11 @@
     <div class="admin-grid-2">
       <div class="admin-card">
         <div class="admin-card-header"><h3>Penjualan Bulanan</h3></div>
-        <div class="monthly-chart">
-          <div v-for="item in monthlySales" :key="item.month" class="chart-bar">
-            <span class="bar-label">{{ item.label }}</span>
-            <div class="bar-track">
-              <div
-                class="bar-fill"
-                :style="{ width: `${barWidth(item.total)}%` }"
-                :title="formatRupiah(item.total)"
-              />
-            </div>
-            <span class="bar-value">{{ formatRupiah(item.total) }}</span>
-          </div>
-        </div>
+        <BarChart
+          :labels="monthlySales.map((item) => item.label)"
+          :values="monthlySales.map((item) => item.total)"
+          :format-value="formatRupiah"
+        />
       </div>
 
       <div class="admin-card">
@@ -113,9 +105,4 @@ const stats = computed<any>(() => data.value?.stats ?? { revenue: 0, totalOrders
 const monthlySales = computed<any[]>(() => data.value?.monthlySales ?? []);
 const bestSellers = computed<any[]>(() => data.value?.bestSellers ?? []);
 const recentOrders = computed<any[]>(() => data.value?.recentOrders ?? []);
-
-const maxMonthly = computed(() => Math.max(...monthlySales.value.map((item) => item.total), 1));
-function barWidth(total: number) {
-  return Math.round((total / maxMonthly.value) * 100);
-}
 </script>

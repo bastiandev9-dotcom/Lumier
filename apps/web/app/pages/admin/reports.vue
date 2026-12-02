@@ -14,6 +14,9 @@
       <a class="btn btn-outline" :href="`/api/admin/reports/export.csv?bulan=${bulan}&tahun=${tahun}`" target="_blank">
         Export CSV
       </a>
+      <button type="button" class="btn btn-outline" :disabled="exportingPdf" @click="exportPdf">
+        {{ exportingPdf ? 'Menyiapkan...' : 'Export PDF' }}
+      </button>
     </form>
 
     <div v-if="report" class="admin-stat-grid">
@@ -38,16 +41,13 @@
     <div class="admin-grid-2" style="margin-top: 24px">
       <div class="admin-card">
         <div class="admin-card-header"><h3>Grafik Harian</h3></div>
-        <div class="monthly-chart">
-          <div v-for="item in report?.harian ?? []" :key="item.hari" class="chart-bar">
-            <span class="bar-label">H{{ item.hari }}</span>
-            <div class="bar-track">
-              <div class="bar-fill" :style="{ width: `${barWidth(item.revenue)}%` }" />
-            </div>
-            <span class="bar-value">{{ formatRupiah(item.revenue) }}</span>
-          </div>
-          <p v-if="report && report.harian.length === 0" class="muted">Belum ada data.</p>
-        </div>
+        <BarChart
+          v-if="report"
+          :labels="(report.harian ?? []).map((item: any) => `H${item.hari}`)"
+          :values="(report.harian ?? []).map((item: any) => item.revenue)"
+          :format-value="formatRupiah"
+        />
+        <p v-if="report && report.harian.length === 0" class="muted">Belum ada data.</p>
       </div>
 
       <div class="admin-card">
@@ -87,9 +87,56 @@ const query = computed(() => ({ bulan: bulan.value, tahun: tahun.value }));
 const { data } = await useFetch('/api/admin/reports', { query });
 const report = computed<any>(() => data.value ?? null);
 
-const maxRevenue = computed(() => Math.max(...(report.value?.harian ?? []).map((item: any) => item.revenue), 1));
-function barWidth(value: number) {
-  return Math.round((value / maxRevenue.value) * 100);
+const exportingPdf = ref(false);
+
+async function exportPdf() {
+  if (!report.value) return;
+  exportingPdf.value = true;
+  try {
+    const { jsPDF } = await import('jspdf');
+    const { default: autoTable } = await import('jspdf-autotable');
+    const doc = new jsPDF();
+    const data = report.value;
+
+    doc.setFontSize(16);
+    doc.text('Laporan Penjualan', 14, 18);
+    doc.setFontSize(10);
+    doc.text(`${monthLabel(bulan.value)} ${tahun.value}`, 14, 25);
+
+    doc.setFontSize(11);
+    doc.text(`Revenue Selesai: ${formatRupiah(data.summary.revenue)}`, 14, 36);
+    doc.text(`Total Pesanan: ${data.summary.totalOrder}`, 14, 42);
+    doc.text(`Dibatalkan / Refund: ${data.summary.dibatalkan + data.summary.refund}`, 14, 48);
+    doc.text(`Total Nilai: ${formatRupiah(data.summary.totalNilai)}`, 14, 54);
+
+    autoTable(doc, {
+      startY: 62,
+      head: [['Hari', 'Pendapatan']],
+      body: (data.harian ?? []).map((item: any) => [
+        `Hari ${item.hari}`,
+        formatRupiah(item.revenue),
+      ]),
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [201, 162, 39] },
+    });
+
+    const lastY = (doc as any).lastAutoTable?.finalY ?? 62;
+    autoTable(doc, {
+      startY: lastY + 10,
+      head: [['Produk', 'Terjual', 'Pendapatan']],
+      body: (data.produkTerlaris ?? []).map((item: any) => [
+        item.namaProduk,
+        String(item.totalTerjual),
+        formatRupiah(item.pendapatan),
+      ]),
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [201, 162, 39] },
+    });
+
+    doc.save(`laporan-${bulan.value}-${tahun.value}.pdf`);
+  } finally {
+    exportingPdf.value = false;
+  }
 }
 
 function monthLabel(month: number) {

@@ -4,7 +4,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     await auth.refresh();
   }
   if (!auth.user.value) {
-    return navigateTo(`/login?redirect=${encodeURIComponent(to.fullPath)}`);
+    return navigateTo(`/admin/login?redirect=${encodeURIComponent(to.fullPath)}`);
   }
   if (auth.user.value.role !== 'admin') {
     return navigateTo('/');
