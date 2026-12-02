@@ -35,3 +35,4 @@ git pull --ff-only
 - DB layer: PostgreSQL + Prisma di `packages/database`.
 - Shared contract: `packages/shared`.
 - Package manager: pnpm 12.
+- Node: 26.12.1 (lihat `.nvmrc`).
