@@ -21,7 +21,7 @@
           <NuxtLink v-if="user.role === 'admin'" to="/admin" title="Admin Panel">
             <i class="fas fa-cog"></i>
           </NuxtLink>
-          <NuxtLink v-else to="/account" title="Akun Saya">
+          <NuxtLink v-else to="/user/dashboard" title="Akun Saya">
             <i class="fas fa-user"></i>
           </NuxtLink>
           <a href="#" title="Keluar" @click.prevent="logout">
