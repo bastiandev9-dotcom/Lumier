@@ -37,6 +37,9 @@ export function useAuth() {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     });
     await refresh();
+    if (!user.value) {
+      throw new Error('Email atau password salah');
+    }
     await useCart().merge();
   }
 

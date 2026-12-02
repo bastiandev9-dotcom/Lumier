@@ -58,10 +58,15 @@ const showPassword = ref(false);
 const loading = ref(false);
 const error = ref('');
 
+function targetUrl() {
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '';
+  if (redirect) return redirect;
+  return auth.user.value?.role === 'admin' ? '/admin' : '/account';
+}
+
 await auth.refresh();
-const redirectTo = typeof route.query.redirect === 'string' ? route.query.redirect : '/';
 if (auth.user.value) {
-  await navigateTo(redirectTo);
+  await navigateTo(targetUrl());
 }
 
 async function submit() {
@@ -69,9 +74,9 @@ async function submit() {
   error.value = '';
   try {
     await auth.login(email.value, password.value);
-    await navigateTo(redirectTo);
+    await navigateTo(targetUrl());
   } catch (err: any) {
-    error.value = err?.data?.error || 'Email atau password salah.';
+    error.value = err?.data?.error || err?.message || 'Email atau password salah.';
   } finally {
     loading.value = false;
   }

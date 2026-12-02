@@ -73,6 +73,11 @@ const error = ref('');
 async function submit() {
   loading.value = true;
   error.value = '';
+  if (password.value.length < 6) {
+    error.value = 'Password minimal 6 karakter.';
+    loading.value = false;
+    return;
+  }
   try {
     await useApi()('/auth/register', {
       method: 'POST',
