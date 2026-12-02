@@ -193,6 +193,7 @@ router.get('/track/:code', async (req, res, next) => {
         resi: order.resi,
         kurir: order.kurir,
         kurirNama: order.kurirNama,
+        metodeBayar: order.metodeBayar,
         ongkir: order.ongkir,
         subtotal: order.subtotal,
         diskon: order.diskon,
