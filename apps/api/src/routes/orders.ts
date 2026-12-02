@@ -5,6 +5,7 @@ import { prisma } from '../lib/prisma.js';
 import { AppError, NotFoundError, ValidationError } from '../lib/errors.js';
 import { validateBody, validateQuery, validatedQuery } from '../middleware/validate.js';
 import { requireAuth } from '../middleware/auth.js';
+import { updateOrderStatus } from '../lib/order-status.js';
 
 const router = Router();
 
@@ -228,6 +229,41 @@ router.get('/:id', requireAuth, async (req, res, next) => {
     }
 
     res.json({ order: serializeOrderDetail(order) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/:id/payment', requireAuth, async (req, res, next) => {
+  try {
+    const user = (req as any).authUser as { id: number };
+    const orderId = parsePositiveInt(String(req.params.id));
+
+    const order = await prisma.order.findUnique({ where: { orderId } });
+    if (!order || order.userId !== user.id) {
+      throw new NotFoundError('Order tidak ditemukan');
+    }
+    if (order.status !== 'pending') {
+      throw new ValidationError('Pesanan tidak menunggu pembayaran');
+    }
+
+    await updateOrderStatus(
+      orderId,
+      {
+        status: 'diproses',
+        resi: null,
+        keterangan: 'Pembayaran dimulai oleh customer',
+      },
+      user.id
+    );
+
+    const updated = await prisma.order.update({
+      where: { orderId },
+      data: { statusBayar: 'pending' },
+      include: { items: true, payments: true, statusLogs: true },
+    });
+
+    res.json({ order: serializeOrderDetail(updated) });
   } catch (error) {
     next(error);
   }
