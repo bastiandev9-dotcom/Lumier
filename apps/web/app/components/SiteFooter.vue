@@ -31,7 +31,7 @@
             <li><NuxtLink to="/login">Login</NuxtLink></li>
             <li><NuxtLink to="/register">Register</NuxtLink></li>
             <li><NuxtLink to="/account/orders">Pesanan Saya</NuxtLink></li>
-            <li><NuxtLink to="/wishlist">Wishlist</NuxtLink></li>
+            <li><NuxtLink to="/user/wishlist">Wishlist</NuxtLink></li>
           </ul>
         </div>
 

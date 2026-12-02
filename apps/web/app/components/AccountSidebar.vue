@@ -15,7 +15,7 @@
       <NuxtLink to="/account/orders" active-class="active">
         <i class="fas fa-shopping-bag"></i> Pesanan Saya
       </NuxtLink>
-      <NuxtLink to="/wishlist" active-class="active">
+      <NuxtLink to="/user/wishlist" active-class="active">
         <i class="fas fa-heart"></i> Wishlist
       </NuxtLink>
       <NuxtLink to="/account/addresses" active-class="active">
