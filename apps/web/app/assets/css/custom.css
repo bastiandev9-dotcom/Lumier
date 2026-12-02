@@ -570,3 +570,22 @@
   border-radius: 4px;
   word-break: break-all;
 }
+
+.payment-instruction {
+  background: #fffaf0;
+  border: 1px solid #eadfbf;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 24px 0;
+  text-align: left;
+}
+
+.payment-instruction h3 {
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.payment-instruction p {
+  margin-bottom: 8px;
+  color: #555;
+}

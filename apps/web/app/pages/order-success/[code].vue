@@ -25,6 +25,20 @@
           </div>
         </div>
 
+        <div v-if="tracking" class="payment-instruction">
+          <h3>Instruksi Pembayaran</h3>
+          <template v-if="tracking.metodeBayar === 'cod'">
+            <p>Siapkan uang tunai sebesar <strong>{{ formatRupiah(tracking.total) }}</strong> saat kurir tiba.</p>
+          </template>
+          <template v-else>
+            <p>
+              Silakan transfer ke <strong>{{ paymentMethod?.nama || tracking.metodeBayar }}</strong>
+              sebesar <strong>{{ formatRupiah(tracking.total) }}</strong>.
+            </p>
+            <p class="muted">{{ paymentMethod?.deskripsi }}</p>
+          </template>
+        </div>
+
         <p v-if="message" class="auth-error">{{ message }}</p>
 
         <div class="success-actions">
@@ -37,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { formatRupiah } from '@lumier/shared';
+import { formatRupiah, PAYMENT_METHODS } from '@lumier/shared';
 
 const route = useRoute();
 const code = route.params.code as string;
@@ -50,4 +64,9 @@ try {
 } catch {
   message.value = 'Gagal memuat detail pesanan.';
 }
+
+const paymentMethod = computed(() => {
+  const key = tracking.value?.metodeBayar as keyof typeof PAYMENT_METHODS | undefined;
+  return key ? PAYMENT_METHODS[key] : null;
+});
 </script>
