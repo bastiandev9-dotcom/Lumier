@@ -42,7 +42,7 @@
         <p v-if="message" class="auth-error">{{ message }}</p>
 
         <div class="success-actions">
-          <NuxtLink to="/account/orders" class="btn btn-gold">Lihat Pesanan Saya</NuxtLink>
+          <NuxtLink to="/user/orders" class="btn btn-gold">Lihat Pesanan Saya</NuxtLink>
           <NuxtLink to="/products" class="btn btn-outline">Belanja Lagi</NuxtLink>
         </div>
       </div>

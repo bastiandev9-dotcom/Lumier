@@ -61,7 +61,7 @@ const error = ref('');
 function targetUrl() {
   const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '';
   if (redirect) return redirect;
-  return auth.user.value?.role === 'admin' ? '/admin' : '/account';
+  return auth.user.value?.role === 'admin' ? '/admin' : '/user/dashboard';
 }
 
 await auth.refresh();
